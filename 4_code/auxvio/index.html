@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>auxvio — circle slice</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; background: #0b0b10; color: #d8d8e0;
+        font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      }
+      header { padding: 12px 16px; border-bottom: 1px solid #20202a; }
+      header h1 { margin: 0; font-size: 15px; letter-spacing: .12em; color: #00e5ff; }
+      header span { color: #6a6a78; }
+      main { display: grid; grid-template-columns: 360px 1fr; gap: 16px; padding: 16px; align-items: start; }
+      .panel { border: 1px solid #20202a; border-radius: 8px; padding: 12px; background: #101018; }
+      .panel h2 { margin: 0 0 8px; font-size: 11px; letter-spacing: .14em; color: #6a6a78; font-weight: 600; }
+      textarea {
+        width: 100%; height: 140px; resize: vertical; background: #08080c; color: #d8d8e0;
+        border: 1px solid #20202a; border-radius: 6px; padding: 8px; font: inherit;
+      }
+      pre#canonical { margin: 0; padding: 8px; background: #08080c; border: 1px solid #20202a;
+        border-radius: 6px; color: #8fe; min-height: 38px; white-space: pre-wrap; word-break: break-all; }
+      .row { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+      .row label { width: 56px; color: #9a9aa8; }
+      .row input[type="range"] { flex: 1; }
+      .row output { width: 56px; text-align: right; color: #00e5ff; }
+      button {
+        background: #00333a; color: #00e5ff; border: 1px solid #00666f; border-radius: 6px;
+        padding: 8px 16px; font: inherit; cursor: pointer;
+      }
+      button:hover { background: #004a52; }
+      #status { min-height: 18px; color: #ff6b6b; font-size: 12px; margin-top: 6px; }
+      canvas { width: 100%; max-width: 560px; aspect-ratio: 1; background: #08080c;
+        border: 1px solid #20202a; border-radius: 8px; display: block; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>auxvio <span>— 円1個で三すくみ貫通 (Phase 2 slice)</span></h1>
+    </header>
+    <main>
+      <div>
+        <div class="panel">
+          <h2>CODE (Glisp)</h2>
+          <textarea id="code" spellcheck="false"></textarea>
+          <div id="status"></div>
+        </div>
+        <div class="panel" style="margin-top: 16px;">
+          <h2>GUI</h2>
+          <div class="row">
+            <label for="r">r</label>
+            <input id="r" type="range" min="0" max="1" step="0.01" value="0.5" />
+            <output id="rOut">0.50</output>
+          </div>
+          <div class="row">
+            <label for="freq">freq</label>
+            <input id="freq" type="range" min="55" max="880" step="1" value="220" />
+            <output id="freqOut">220</output>
+          </div>
+          <div class="row">
+            <button id="play">▶ play</button>
+          </div>
+        </div>
+        <div class="panel" style="margin-top: 16px;">
+          <h2>CANONICAL AST（GUI操作がここに反映される）</h2>
+          <pre id="canonical"></pre>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>XY SCOPE</h2>
+        <canvas id="scope" width="560" height="560"></canvas>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
