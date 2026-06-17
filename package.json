@@ -1,0 +1,21 @@
+{
+  "name": "auxvio-monorepo",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "auxvio — 映像・音・コードが三すくみで相互変換するクリエイティブツール (monorepo root)",
+  "workspaces": [
+    "4_code/auxvio",
+    "8_reference/glisp"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace auxvio",
+    "build": "npm run build --workspace auxvio",
+    "preview": "npm run preview --workspace auxvio",
+    "build:glisp": "npm run build --workspace glisp",
+    "test": "npm test --workspace auxvio",
+    "test:watch": "npm run test:watch --workspace auxvio",
+    "typecheck": "npm run typecheck --workspace auxvio"
+  },
+  "license": "MIT"
+}

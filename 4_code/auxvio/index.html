@@ -39,7 +39,7 @@
   </head>
   <body>
     <header>
-      <h1>auxvio <span>— 円1個で三すくみ貫通 (Phase 2 slice)</span></h1>
+      <h1>auxvio <span>— プリミティブ拡張 (Phase 3)</span></h1>
     </header>
     <main>
       <div>
@@ -47,6 +47,16 @@
           <h2>CODE (Glisp)</h2>
           <textarea id="code" spellcheck="false"></textarea>
           <div id="status"></div>
+        </div>
+        <div class="panel" style="margin-top: 16px;">
+          <h2>SHAPE TOOLS（押すとコードが生成される＝構成的双方向）</h2>
+          <div class="row" id="shapeTools" style="flex-wrap: wrap;">
+            <button data-shape="circle">circle</button>
+            <button data-shape="triangle">triangle</button>
+            <button data-shape="rect">rect</button>
+            <button data-shape="ngon">ngon</button>
+            <button data-shape="line">line</button>
+          </div>
         </div>
         <div class="panel" style="margin-top: 16px;">
           <h2>GUI</h2>

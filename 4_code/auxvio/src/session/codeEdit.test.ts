@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { setAssignmentInCode, formatNumber } from './codeEdit'
+import { setAssignmentInCode, setBindingExpr, formatNumber } from './codeEdit'
 
 describe('setAssignmentInCode — つまみ操作をコード欄に書き戻す', () => {
   const code = 'r = 0.5\nspeed = 1\nshape = (circle [0 0] r speed 0)'
@@ -28,6 +28,26 @@ describe('setAssignmentInCode — つまみ操作をコード欄に書き戻す'
 
   it('インデントや余分な空白を許容する', () => {
     expect(setAssignmentInCode('  r   =   0.5', 'r', 0.2)).toBe('  r   =   0.2')
+  })
+})
+
+describe('setBindingExpr — 束縛の右辺を任意の式文字列に差し替える', () => {
+  const code = 'r = 0.5\nspeed = 1\nshape = (circle [0 0] r speed 0)'
+
+  it('shape 行を別の形状式に差し替える（構成的ツール）', () => {
+    const out = setBindingExpr(code, 'shape', '(triangle [0 0] r 0)')
+    expect(out).toBe('r = 0.5\nspeed = 1\nshape = (triangle [0 0] r 0)')
+  })
+
+  it('他の束縛は不変', () => {
+    const out = setBindingExpr(code, 'shape', '(rect [0 0] r r)')
+    expect(out).toContain('r = 0.5')
+    expect(out).toContain('speed = 1')
+  })
+
+  it('該当行が無ければ末尾に追記する', () => {
+    const out = setBindingExpr('r = 0.5', 'shape', '(circle [0 0] r 1 0)')
+    expect(out).toBe('r = 0.5\nshape = (circle [0 0] r 1 0)')
   })
 })
 

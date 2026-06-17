@@ -12,13 +12,25 @@
 import { AudioEngine } from './audio/AudioEngine'
 import { compileToStereo } from './audio/waveform'
 import { drawScope } from './render/scope'
-import { setAssignmentInCode } from './session/codeEdit'
+import { setAssignmentInCode, setBindingExpr } from './session/codeEdit'
 import { Sketch } from './session/Sketch'
 
 const INITIAL_CODE = `r = 0.5
 speed = 1
 freq = 220
 shape = (circle [0 0] r speed 0)`
+
+/**
+ * 形状ツールが生成する shape 式テンプレート（構成的双方向＝曖昧性ゼロ）。
+ * すべて r 束縛をサイズに使うので、つまみ r が形を超えて意味を保つ。
+ */
+const SHAPE_TEMPLATES: Record<string, string> = {
+  circle: '(circle [0 0] r speed 0)',
+  triangle: '(triangle [0 0] r 0)',
+  rect: '(rect [0 0] r r)',
+  ngon: '(ngon [0 0] r 5 0)',
+  line: '(line [(- 0 r) 0] [r 0])',
+}
 
 const RESOLUTION = 512
 
@@ -97,6 +109,20 @@ freqSlider.addEventListener('input', () => {
   const f = Number(freqSlider.value)
   freqOut.textContent = String(f)
   codeEl.value = setAssignmentInCode(codeEl.value, 'freq', f)
+  runProgram(codeEl.value)
+})
+
+// --- 形状ツール → 三すくみ（GUI→コード/映像/音）---
+// ツールを押すと shape 行の式を差し替える。逆変換問題を回避する構成的トラック。
+const shapeTools = $<HTMLDivElement>('#shapeTools')
+shapeTools.addEventListener('click', (e) => {
+  const btn = (e.target as HTMLElement).closest('button')
+  if (!btn) return
+  const name = btn.dataset.shape
+  if (!name) return
+  const expr = SHAPE_TEMPLATES[name]
+  if (!expr) return
+  codeEl.value = setBindingExpr(codeEl.value, 'shape', expr)
   runProgram(codeEl.value)
 })
 

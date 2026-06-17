@@ -14,7 +14,15 @@ import {
   numberType,
   type Env,
 } from '../lang/glisp'
-import { CurveValue, EMPTY_CURVE, makeCircleCurve } from './CurveValue'
+import {
+  CurveValue,
+  EMPTY_CURVE,
+  makeCircleCurve,
+  makeLineCurve,
+  makeNgonCurve,
+  makeRectCurve,
+  makeTriangleCurve,
+} from './CurveValue'
 
 /** Glisp の外部型 `Curve`。実体は CurveValue インスタンス。 */
 export const CurveType = makeType(
@@ -36,19 +44,58 @@ const Vec2Type = makeType(
   { kind: 'vector', element: numberType },
 )
 
+const v2 = (x: unknown) => x as [number, number]
+const num = (x: unknown) => x as number
+
 /** circle プリミティブ: `(circle [cx cy] r speed phase) → Curve` */
 function makeCirclePrimitive() {
   return makeTypedFn(
     [Vec2Type, numberType, numberType, numberType],
     CurveType,
     (center, r, speed, phase) =>
-      makeCircleCurve(
-        center as [number, number],
-        r as number,
-        speed as number,
-        phase as number,
-      ),
+      makeCircleCurve(v2(center), num(r), num(speed), num(phase)),
     ['center', 'r', 'speed', 'phase'],
+  )
+}
+
+/** line プリミティブ: `(line [x1 y1] [x2 y2]) → Curve`（開曲線） */
+function makeLinePrimitive() {
+  return makeTypedFn(
+    [Vec2Type, Vec2Type],
+    CurveType,
+    (a, b) => makeLineCurve(v2(a), v2(b)),
+    ['a', 'b'],
+  )
+}
+
+/** rect プリミティブ: `(rect [cx cy] w h) → Curve` */
+function makeRectPrimitive() {
+  return makeTypedFn(
+    [Vec2Type, numberType, numberType],
+    CurveType,
+    (center, w, h) => makeRectCurve(v2(center), num(w), num(h)),
+    ['center', 'w', 'h'],
+  )
+}
+
+/** triangle プリミティブ: `(triangle [cx cy] r phase) → Curve`（正三角形） */
+function makeTrianglePrimitive() {
+  return makeTypedFn(
+    [Vec2Type, numberType, numberType],
+    CurveType,
+    (center, r, phase) => makeTriangleCurve(v2(center), num(r), num(phase)),
+    ['center', 'r', 'phase'],
+  )
+}
+
+/** ngon プリミティブ: `(ngon [cx cy] r sides phase) → Curve`（正多角形） */
+function makeNgonPrimitive() {
+  return makeTypedFn(
+    [Vec2Type, numberType, numberType, numberType],
+    CurveType,
+    (center, r, sides, phase) =>
+      makeNgonCurve(v2(center), num(r), num(sides), num(phase)),
+    ['center', 'r', 'sides', 'phase'],
   )
 }
 
@@ -58,5 +105,9 @@ function makeCirclePrimitive() {
 export function createAuxvioEnv(): Env {
   return extendEnv(createPreludeEnv(), {
     circle: host(makeCirclePrimitive()),
+    line: host(makeLinePrimitive()),
+    rect: host(makeRectPrimitive()),
+    triangle: host(makeTrianglePrimitive()),
+    ngon: host(makeNgonPrimitive()),
   })
 }

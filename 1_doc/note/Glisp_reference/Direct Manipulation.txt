@@ -1,0 +1,14 @@
+Direct Manipulation
+
+Definition: Direct manipulation (DM) is an interaction style in which users act on displayed objects of interest using physical, incremental, reversible actions whose effects are immediately visible on the screen.
+Direct Manipulation: Definition | Nielsen Norman Group
+
+Direct Manipulation: A Step Beyond Programming Languages
+
+Tweak
+
+Shneiderman's principle of direct manipulation
+Continuous Representation of objects of interest
+Physical actions (movement and selection by mouse, joystick, touch screen, etc.) or labeled button presses instead of complex syntax.
+Rapid, incremental, reversible operations whose impact on the object of interest is immediately visible.
+Layered or spiral approach to learning that permits usage with minimal knowledge. Novices can learn a modest and useful set of commands, which they can exercise till they become ann “expert" at level 1 of the system. After obtaining reinforcing feedback from successful operation, users can gracefully expand their knowledge of features and gain fluency.
