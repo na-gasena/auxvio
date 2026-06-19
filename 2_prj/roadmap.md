@@ -44,19 +44,25 @@
 ## Phase 3: プリミティブ拡張と認識的逆変換の芽
 
 - [x] 3-a. line / rect / triangle / ngon を追加（弧長比例トラバース基盤 + 形状ツールUI）。bezier-path / pen-stroke は点列型と合わせ 3-b へ
-- [ ] 3-b. 認識的逆変換トラックB: 手描き丸→円認識（Kåsaフィット+量子化スナップ）。pen-stroke（点列型）もここで
-- [ ] 3-c. 合成（superpose 等）の最小
+- [x] 3-b. 認識的逆変換トラックB: 手描き丸→円認識（Kåsaフィット+残差τ=0.08+量子化スナップ）。pen-stroke（点列型）フォールバック＋描画モードUIも実装。続き=角検出による多角形認識
+- [x] 3-設計. ツールパレット設計 [tool-palette](../1_doc/design/tool-palette.md)：全ツール＝1つのGlisp式への構造編集／変形は非破壊ラッパ／連続描画＝合成／フリーハンド逆変換は3段の梯子（生点列<bezier-path<primitive）。実装順を確定
+- [x] 3-bz. bezier-path プリミティブ＋ベジェフィット（Schneider法・決定的）。フリーハンド逆変換の中段＝汎用構造化逆変換。ペン/鉛筆の共通土台
+- [x] 3-c. 合成（superpose）＋鉛筆の連続描画。CurveValue.breaks（ブランキング）/makeSuperposeCurve（時間的連結）/superpose可変長プリミティブ/appendToSuperpose/strokeToBezierCode（鉛筆既定＝bezierフィット）。リセット問題を解消
+- [ ] 3-d. primitive 昇格（オンデマンド認識）：既存の円認識を昇格操作へ＋角検出で多角形（固定優先順位 円>多角形）
+- [x] 3-e. ペンツール（手動ベジェ）＋選択/ダイレクト選択。penTool純粋コア（Anchor/anchorsToPolybezier/penPathCode/polybezierToAnchors）。**鉛筆もペンも編集可能パス（path0,path1…）に統一**（パスレジストリ＝アンカー列が真実、選択ツールで全パス編集）。upsertBindingBefore で前方参照回避。続き=primitive選択編集/パス削除/コード→アンカー逆同期
+- [x] 3-f. 変形ツール（rotate/scale/mirror/repeat/twist、非破壊ラッパ）。curve/transform.ts＋Glisp登録＋wrapBinding。out 束縛を分離（shape→sketch→out の3層）し変形は out を包む。twist=warpの前段。続き=warp局所ドラッグ版
 
 ## Phase 4: Playable 化
 
-- [ ] 4-a. AudioWorklet へ移行（低レイテンシ）
-- [ ] 4-b. MIDI/OSC/キーボード入力
-- [ ] 4-c. セッション保存・ロード、フルスクリーン出力
+- [x] 4-a. AudioWorklet へ移行（低レイテンシ・クリック根治）。wavetable.ts（位相読み・テスト済）＋ scope-processor（Blob URL でロード）＋ AudioEngine を port 差し替え方式に。公開IF温存で main 無改修
+- [x] 4-b. MIDI/キーボード入力（OSCは見送り=WSブリッジ要）。input/midi.ts（note→Hz/CC→値/key→note/MIDI解析・テスト済）＋モノフォニック演奏（ノート→freq、CC1→r）。コード欄編集中はキー無効
+- [x] 4-c. セッション保存・ロード、フルスクリーン出力。sessionFile.ts（code+paths JSON・検証付き）＋保存(DL)/開く/復元(localStorage)/全画面＋オートセーブ。読込後も描いた線を再編集可能
 - [ ] 4-d. 差分評価の構造共有マネージャ（必要が見えたら）
 
 ## Phase 5+（将来）
 
-- WebGL/WebGPU レンダラ、SVG/3D import（OsciRender互換）、抽象化のはしごUI、コラボレーション
+- **レイヤーGUI**（[layers](../1_doc/design/layers.md)）：名前付き入れ子 superpose＝レイヤー。映像レイヤー兼音声トラックの二重性。表示/非表示=superposeへの名前掲載、並び順=項順。
+- WebGL/WebGPU レンダラ（輝度の時間積分＝不透明度/残像の土台）、SVG/3D import（OsciRender互換）、抽象化のはしごUI、コラボレーション
 
 ---
 

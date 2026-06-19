@@ -35,11 +35,13 @@
       #status { min-height: 18px; color: #ff6b6b; font-size: 12px; margin-top: 6px; }
       canvas { width: 100%; max-width: 560px; aspect-ratio: 1; background: #08080c;
         border: 1px solid #20202a; border-radius: 8px; display: block; }
+      canvas:fullscreen { width: 100vw; height: 100vh; max-width: none; border: none;
+        border-radius: 0; aspect-ratio: auto; background: #000; }
     </style>
   </head>
   <body>
     <header>
-      <h1>auxvio <span>— プリミティブ拡張 (Phase 3)</span></h1>
+      <h1>auxvio <span>— MIDI＆キーボード演奏 (Phase 4-b)</span></h1>
     </header>
     <main>
       <div>
@@ -59,6 +61,28 @@
           </div>
         </div>
         <div class="panel" style="margin-top: 16px;">
+          <h2>TRANSFORM（非破壊ラッパで out を包む＝変形ツリー）</h2>
+          <div class="row" id="transformTools" style="flex-wrap: wrap;">
+            <button data-transform="mirror">mirror</button>
+            <button data-transform="rotate">rotate</button>
+            <button data-transform="repeat">repeat</button>
+            <button data-transform="twist">twist</button>
+            <button data-transform="scale">scale</button>
+            <button data-transform="reset">reset</button>
+          </div>
+        </div>
+        <div class="panel" style="margin-top: 16px;">
+          <h2>TOOLS（鉛筆=フリーハンド / ペン=手動ベジェ / 選択=点を編集）</h2>
+          <div class="row" id="drawTools" style="flex-wrap: wrap;">
+            <button data-tool="pencil">✎ 鉛筆</button>
+            <button data-tool="pen">✐ ペン</button>
+            <button data-tool="select">⬚ 選択</button>
+          </div>
+          <div id="recog" style="min-height: 18px; color: #8fe; font-size: 12px;">
+            ツールを選んでスコープ上で操作。鉛筆/ペンは合成へ追記、選択は点を編集
+          </div>
+        </div>
+        <div class="panel" style="margin-top: 16px;">
           <h2>GUI</h2>
           <div class="row">
             <label for="r">r</label>
@@ -73,6 +97,26 @@
           <div class="row">
             <button id="play">▶ play</button>
           </div>
+        </div>
+        <div class="panel" style="margin-top: 16px;">
+          <h2>INPUT（演奏：PCキーボード a,w,s,e,d… ／ MIDI）</h2>
+          <div class="row">
+            <button id="midiBtn">MIDI 接続</button>
+          </div>
+          <div id="inputMsg" style="min-height: 18px; color: #8fe; font-size: 12px;">
+            鍵盤: a w s e d f t g y h u j k（押すと発音・音程変化）。CC1→r。
+          </div>
+        </div>
+        <div class="panel" style="margin-top: 16px;">
+          <h2>SESSION（保存・読込・全画面）</h2>
+          <div class="row" id="sessionTools" style="flex-wrap: wrap;">
+            <button data-session="save">⤓ 保存</button>
+            <button data-session="open">⤒ 開く</button>
+            <button data-session="restore">↺ 復元</button>
+            <button data-session="fullscreen">⛶ 全画面</button>
+          </div>
+          <input id="fileInput" type="file" accept="application/json,.json" style="display:none" />
+          <div id="sessionMsg" style="min-height: 18px; color: #8fe; font-size: 12px;"></div>
         </div>
         <div class="panel" style="margin-top: 16px;">
           <h2>CANONICAL AST（GUI操作がここに反映される）</h2>

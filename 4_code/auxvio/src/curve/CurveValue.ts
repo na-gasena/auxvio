@@ -12,6 +12,12 @@ export class CurveValue {
     public readonly sample: (t: number) => readonly [number, number],
     /** 閉曲線か（始点と終点が繋がるか）。音の周期性に関わる。 */
     public readonly closed: boolean = true,
+    /**
+     * ペンアップ（ブランキング）位置の t 値の昇順リスト。
+     * 合成曲線で図形と図形の境目を表し、描画はここで線を繋がない（消灯ジャンプ）。
+     * 単一曲線は空。音側（波形化）は現状これを無視する。
+     */
+    public readonly breaks: readonly number[] = [],
   ) {}
 }
 
@@ -134,4 +140,52 @@ export function makeNgonCurve(
 /** 正三角形（`makeNgonCurve` の sides=3 別名）。 */
 export function makeTriangleCurve(center: Pt, r: number, phase: number): CurveValue {
   return makeNgonCurve(center, r, 3, phase)
+}
+
+/**
+ * 複数曲線を1本のトレース信号に時間的連結する（合成ドキュメント＝superpose の実体）。
+ *
+ * [0,1) を曲線数 N で等分し、スロット i で曲線 i を1周辿る。スロット境界は
+ * ブランキング（pen-up）として `breaks` に記録し、描画はそこで線を繋がない＝
+ * 図形が綺麗に分かれて見える（[tool-palette](../../../1_doc/design/tool-palette.md) の既定）。
+ *
+ * 注: 既定は「均等時間配分」。弧長比例配分（大小の図形で輝度を揃える）は将来の改良。
+ */
+export function makeSuperposeCurve(curves: readonly CurveValue[]): CurveValue {
+  const list = curves.filter((c): c is CurveValue => c instanceof CurveValue)
+  if (list.length === 0) return EMPTY_CURVE
+  if (list.length === 1) return list[0]
+  const n = list.length
+  // スロット境界（図形間ブランキング）＋子の内部breaksをスロットに再マップ。
+  // これで入れ子の合成（合成＋描画中ストローク等）でも全図形の境目が保たれる。
+  const breaks: number[] = []
+  for (let i = 0; i < n; i++) {
+    const base = i / n
+    if (i > 0) breaks.push(base)
+    for (const cb of list[i].breaks) breaks.push(base + cb / n)
+  }
+  return new CurveValue(
+    (t) => {
+      const tt = t - Math.floor(t) // 周期的に折り返す
+      let slot = Math.floor(tt * n)
+      if (slot >= n) slot = n - 1
+      const localT = tt * n - slot
+      return list[slot].sample(localT)
+    },
+    true,
+    breaks,
+  )
+}
+
+/**
+ * 自由曲線（手描き点列）。認識に失敗した点列をそのまま曲線にするフォールバック。
+ * 開いた折れ線として弧長比例で辿る（生曲線も等しく曲線ASTの市民権を持つ＝ADR-0001）。
+ */
+export function makePenStrokeCurve(points: readonly Pt[]): CurveValue {
+  if (points.length === 0) return EMPTY_CURVE
+  if (points.length === 1) {
+    const [p] = points
+    return new CurveValue(() => [p[0], p[1]] as const, false)
+  }
+  return makePolygonCurve(points, false)
 }

@@ -14,15 +14,25 @@ import {
   numberType,
   type Env,
 } from '../lang/glisp'
+import { makeBezierPathCurve } from './bezier'
 import {
   CurveValue,
   EMPTY_CURVE,
   makeCircleCurve,
   makeLineCurve,
   makeNgonCurve,
+  makePenStrokeCurve,
   makeRectCurve,
+  makeSuperposeCurve,
   makeTriangleCurve,
 } from './CurveValue'
+import {
+  mirrorCurve,
+  repeatCurve,
+  rotateCurve,
+  scaleCurve,
+  twistCurve,
+} from './transform'
 
 /** Glisp の外部型 `Curve`。実体は CurveValue インスタンス。 */
 export const CurveType = makeType(
@@ -42,6 +52,19 @@ const Vec2Type = makeType(
   (v: unknown): v is [number, number] => Array.isArray(v) && v.length >= 2,
   [0, 0],
   { kind: 'vector', element: numberType },
+)
+
+/**
+ * 点列型（vec2 の配列）。pen-stroke の引数用。
+ * shape を vector-of-Vec2 にすることで、リテラル `[[x y] ...]`（tuple-of-tuple）が
+ * 静的型チェックの tuple→vector カバリアント照合を通る（発見1の応用）。
+ */
+const PointListType = makeType(
+  'points',
+  (v: unknown): v is [number, number][] =>
+    Array.isArray(v) && v.every((p) => Array.isArray(p) && p.length >= 2),
+  [],
+  { kind: 'vector', element: Vec2Type },
 )
 
 const v2 = (x: unknown) => x as [number, number]
@@ -99,6 +122,84 @@ function makeNgonPrimitive() {
   )
 }
 
+/** pen-stroke プリミティブ: `(pen-stroke [[x y] ...]) → Curve`（自由曲線フォールバック） */
+function makePenStrokePrimitive() {
+  return makeTypedFn(
+    [PointListType],
+    CurveType,
+    (points) => makePenStrokeCurve(points as [number, number][]),
+    ['points'],
+  )
+}
+
+/** bezier-path プリミティブ: `(bezier-path [[x y] ...]) → Curve`（ポリベジェ制御点） */
+function makeBezierPathPrimitive() {
+  return makeTypedFn(
+    [PointListType],
+    CurveType,
+    (points) => makeBezierPathCurve(points as [number, number][]),
+    ['points'],
+  )
+}
+
+/**
+ * superpose プリミティブ: `(superpose c1 c2 ...) → Curve`（可変長・時間的連結）。
+ * 合成ドキュメントの実体。鉛筆の各ストロークはここに項として追記される。
+ */
+function makeSuperposePrimitive() {
+  return makeTypedFn(
+    [],
+    CurveType,
+    (...curves) => makeSuperposeCurve(curves as CurveValue[]),
+    [],
+    CurveType, // variadicTail: 任意個の Curve
+  )
+}
+
+const cur = (x: unknown) => x as CurveValue
+
+/** 変形プリミティブ群（曲線→曲線の非破壊ラッパ）。 */
+function makeRotatePrimitive() {
+  return makeTypedFn(
+    [CurveType, numberType],
+    CurveType,
+    (c, turns) => rotateCurve(cur(c), num(turns)),
+    ['curve', 'turns'],
+  )
+}
+function makeScalePrimitive() {
+  return makeTypedFn(
+    [CurveType, numberType, numberType],
+    CurveType,
+    (c, sx, sy) => scaleCurve(cur(c), num(sx), num(sy)),
+    ['curve', 'sx', 'sy'],
+  )
+}
+function makeMirrorPrimitive() {
+  return makeTypedFn(
+    [CurveType, numberType],
+    CurveType,
+    (c, axis) => mirrorCurve(cur(c), num(axis)),
+    ['curve', 'axis'],
+  )
+}
+function makeRepeatPrimitive() {
+  return makeTypedFn(
+    [CurveType, numberType],
+    CurveType,
+    (c, n) => repeatCurve(cur(c), num(n)),
+    ['curve', 'n'],
+  )
+}
+function makeTwistPrimitive() {
+  return makeTypedFn(
+    [CurveType, numberType],
+    CurveType,
+    (c, amount) => twistCurve(cur(c), num(amount)),
+    ['curve', 'amount'],
+  )
+}
+
 /**
  * auxvio の標準環境 = Glisp prelude（+, sin, cos …）に曲線プリミティブを重ねたもの。
  */
@@ -109,5 +210,13 @@ export function createAuxvioEnv(): Env {
     rect: host(makeRectPrimitive()),
     triangle: host(makeTrianglePrimitive()),
     ngon: host(makeNgonPrimitive()),
+    'pen-stroke': host(makePenStrokePrimitive()),
+    'bezier-path': host(makeBezierPathPrimitive()),
+    superpose: host(makeSuperposePrimitive()),
+    rotate: host(makeRotatePrimitive()),
+    scale: host(makeScalePrimitive()),
+    mirror: host(makeMirrorPrimitive()),
+    repeat: host(makeRepeatPrimitive()),
+    twist: host(makeTwistPrimitive()),
   })
 }

@@ -49,15 +49,26 @@ export function drawScope(
   ctx.lineWidth = 2
   ctx.shadowColor = glow
   ctx.shadowBlur = 6
+
+  // 合成曲線は breaks（図形間ブランキング）で線を繋がない＝図形が分かれて見える。
+  const breaks = curve.breaks
+  const composite = breaks.length > 0
+  // 合成では末尾→先頭のラップ線を引かないよう最後のサンプルを除く。
+  const last = composite ? samples - 1 : samples
+
   ctx.beginPath()
-  for (let i = 0; i <= samples; i++) {
+  let prevT = 0
+  for (let i = 0; i <= last; i++) {
     const t = (i % samples) / samples
     const [nx, ny] = curve.sample(t)
     const [px, py] = normToCanvas(nx, ny, width, height)
-    if (i === 0) ctx.moveTo(px, py)
+    // 直前サンプルとの間に break があればペンを上げる（moveTo）
+    const penUp = i > 0 && breaks.some((b) => b > prevT && b <= t)
+    if (i === 0 || penUp) ctx.moveTo(px, py)
     else ctx.lineTo(px, py)
+    prevT = t
   }
-  if (curve.closed) ctx.closePath()
+  if (curve.closed && !composite) ctx.closePath()
   ctx.stroke()
   ctx.shadowBlur = 0
 }

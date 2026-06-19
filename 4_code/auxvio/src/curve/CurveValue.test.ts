@@ -7,6 +7,7 @@ import {
   makeNgonCurve,
   makePolygonCurve,
   makeRectCurve,
+  makeSuperposeCurve,
   makeTriangleCurve,
 } from './CurveValue'
 
@@ -201,6 +202,55 @@ describe('makeNgonCurve — 正多角形（円と同じ中心＋半径パター�
 
   it('閉曲線', () => {
     expect(makeNgonCurve([0, 0], 0.5, 3, 0).closed).toBe(true)
+  })
+})
+
+describe('makeSuperposeCurve — 複数曲線の時間的連結（合成ドキュメント）', () => {
+  const c0 = makeCircleCurve([0, 0], 0.3, 1, 0)
+  const c1 = makeCircleCurve([0.5, 0], 0.2, 1, 0)
+
+  it('N等分スロットで各曲線を順に辿る（N=2）', () => {
+    const s = makeSuperposeCurve([c0, c1])
+    // 前半 t∈[0,0.5) は c0、後半 t∈[0.5,1) は c1
+    expect(s.sample(0)).toEqual(c0.sample(0))
+    expect(s.sample(0.25)[0]).toBeCloseTo(c0.sample(0.5)[0])
+    expect(s.sample(0.5)[0]).toBeCloseTo(c1.sample(0)[0])
+    expect(s.sample(0.75)[0]).toBeCloseTo(c1.sample(0.5)[0])
+  })
+
+  it('図形間にブランキング(breaks)を持つ（N-1個）', () => {
+    expect(makeSuperposeCurve([c0, c1]).breaks).toEqual([0.5])
+    const three = makeSuperposeCurve([c0, c1, c0])
+    expect(three.breaks).toEqual([1 / 3, 2 / 3])
+  })
+
+  it('入れ子の合成は子のbreaksをスロットに再マップして保持する', () => {
+    const inner = makeSuperposeCurve([c0, c1]) // breaks [0.5]
+    const outer = makeSuperposeCurve([inner, c0]) // N=2
+    // inner はスロット0[0,0.5]: 内部break 0.5→0.25。スロット境界 0.5。
+    expect(outer.breaks).toEqual([0.25, 0.5])
+  })
+
+  it('曲線1本なら素通し（breaksなし）', () => {
+    const s = makeSuperposeCurve([c0])
+    expect(s.breaks).toEqual([])
+    expect(s.sample(0.3)).toEqual(c0.sample(0.3))
+  })
+
+  it('0本なら空曲線', () => {
+    const s = makeSuperposeCurve([])
+    expect(s.sample(0.5)).toEqual([0, 0])
+  })
+
+  it('t を周期的に折り返す', () => {
+    const s = makeSuperposeCurve([c0, c1])
+    expect(s.sample(1.25)[0]).toBeCloseTo(s.sample(0.25)[0])
+  })
+})
+
+describe('CurveValue.breaks — 既定は空（後方互換）', () => {
+  it('breaks を渡さなければ空配列', () => {
+    expect(new CurveValue(() => [0, 0]).breaks).toEqual([])
   })
 })
 
